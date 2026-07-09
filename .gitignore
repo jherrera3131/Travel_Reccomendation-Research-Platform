@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+venv/
+.env/
+.venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# VS Code
+.vscode/
+
+# Data / outputs
+*.csv
+*.xlsx
+*.db
+*.sqlite
+*.pkl
+*.joblib
+
+# Ollama / local models
+.ollama/
+models/

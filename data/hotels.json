@@ -1,0 +1,134 @@
+[
+  {
+    "destination": "MIA",
+    "name": "MIA Hotel 1",
+    "price_per_night": 165,
+    "star_rating": 3.6,
+    "amenities": [
+      "breakfast",
+      "gym",
+      "pool",
+      "wifi"
+    ]
+  },
+  {
+    "destination": "MIA",
+    "name": "MIA Hotel 2",
+    "price_per_night": 185,
+    "star_rating": 4.0,
+    "amenities": [
+      "gym",
+      "wifi"
+    ]
+  },
+  {
+    "destination": "MIA",
+    "name": "MIA Hotel 3",
+    "price_per_night": 159,
+    "star_rating": 3.1,
+    "amenities": [
+      "breakfast",
+      "gym",
+      "pool",
+      "wifi"
+    ]
+  },
+  {
+    "destination": "MIA",
+    "name": "MIA Hotel 4",
+    "price_per_night": 168,
+    "star_rating": 3.6,
+    "amenities": [
+      "gym",
+      "pool",
+      "wifi"
+    ]
+  },
+  {
+    "destination": "SAN",
+    "name": "SAN Hotel 1",
+    "price_per_night": 164,
+    "star_rating": 4.1,
+    "amenities": [
+      "breakfast",
+      "wifi"
+    ]
+  },
+  {
+    "destination": "SAN",
+    "name": "SAN Hotel 2",
+    "price_per_night": 178,
+    "star_rating": 4.0,
+    "amenities": [
+      "breakfast",
+      "wifi"
+    ]
+  },
+  {
+    "destination": "SAN",
+    "name": "SAN Hotel 3",
+    "price_per_night": 136,
+    "star_rating": 4.6,
+    "amenities": [
+      "gym",
+      "pool",
+      "wifi"
+    ]
+  },
+  {
+    "destination": "SAN",
+    "name": "SAN Hotel 4",
+    "price_per_night": 163,
+    "star_rating": 3.8,
+    "amenities": [
+      "gym",
+      "pool",
+      "wifi"
+    ]
+  },
+  {
+    "destination": "CUN",
+    "name": "CUN Hotel 1",
+    "price_per_night": 150,
+    "star_rating": 3.3,
+    "amenities": [
+      "breakfast",
+      "wifi"
+    ]
+  },
+  {
+    "destination": "CUN",
+    "name": "CUN Hotel 2",
+    "price_per_night": 102,
+    "star_rating": 3.9,
+    "amenities": [
+      "breakfast",
+      "gym",
+      "pool",
+      "wifi"
+    ]
+  },
+  {
+    "destination": "CUN",
+    "name": "CUN Hotel 3",
+    "price_per_night": 123,
+    "star_rating": 4.7,
+    "amenities": [
+      "breakfast",
+      "gym",
+      "pool",
+      "wifi"
+    ]
+  },
+  {
+    "destination": "CUN",
+    "name": "CUN Hotel 4",
+    "price_per_night": 109,
+    "star_rating": 4.5,
+    "amenities": [
+      "breakfast",
+      "gym",
+      "pool"
+    ]
+  }
+]

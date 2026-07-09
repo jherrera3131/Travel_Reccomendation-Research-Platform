@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>System 2</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main class="site-shell">
+      <header class="topbar">
+        <a class="back-link" href="{{ url_for('index') }}">← Back to Home</a>
+        <div class="switcher">
+          <a class="switch-btn" href="{{ url_for('system_page', system_name='s1') }}">System 1</a>
+          <a class="switch-btn active" href="{{ url_for('system_page', system_name='s2') }}">System 2</a>
+          <a class="switch-btn" href="{{ url_for('system_page', system_name='s3') }}">System 3</a>
+        </div>
+      </header>
+
+      <section class="system-page">
+        <div class="system-heading">
+          <span class="system-pill s2-pill">System 2</span>
+          <h1>Structured Preference Planner</h1>
+          <p class="muted system-subtext">
+            A preference-aware ranking system that combines cost, travel time, and trip-style match into one score.
+          </p>
+        </div>
+
+        <form method="post" action="/run" class="planner-card planner-card-wide">
+          <input type="hidden" name="system" value="s2">
+
+          <div class="search-top-row">
+            <div class="search-pill">Round trip</div>
+            <div class="search-pill">1 passenger</div>
+            <div class="search-pill">Economy</div>
+            <div class="search-pill s2-pill">Preference-aware</div>
+          </div>
+
+          {% if scenario_base %}
+          <div class="locked-params-notice">
+            <i class="bi bi-lock-fill locked-params-icon"></i>
+            Origin, destinations, dates, and budget are carried over from System 1 to keep the comparison fair.
+          </div>
+          {% endif %}
+
+          <div class="search-box search-box-main">
+            <div class="search-field">
+              <span class="search-label">Where from?</span>
+              <input name="origin"
+                value="{{ scenario_base.origin if scenario_base else 'AUS' }}"
+                placeholder="Origin airport"
+                {% if scenario_base %}readonly class="locked-field"{% endif %}>
+            </div>
+
+            <div class="search-divider"></div>
+
+            <div class="search-field">
+              <span class="search-label">Where to?</span>
+              <input name="destinations_text"
+                value="{{ scenario_base.destinations | join(', ') if scenario_base and scenario_base.destinations else 'MIA, SAN, CUN' }}"
+                placeholder="MIA, SAN, CUN"
+                {% if scenario_base %}readonly class="locked-field"{% endif %}>
+            </div>
+          </div>
+
+          <div class="search-box search-box-dates">
+            <div class="search-field">
+              <span class="search-label">Departure</span>
+              <input name="window_start" type="date"
+                value="{{ scenario_base.window_start if scenario_base else '2026-03-13' }}"
+                {% if scenario_base %}readonly class="locked-field"{% endif %}>
+            </div>
+
+            <div class="search-divider"></div>
+
+            <div class="search-field">
+              <span class="search-label">Return</span>
+              <input name="window_end" type="date"
+                value="{{ scenario_base.window_end if scenario_base else '2026-03-16' }}"
+                {% if scenario_base %}readonly class="locked-field"{% endif %}>
+            </div>
+          </div>
+
+          <div class="secondary-controls">
+            <div class="mini-control">
+              <label>Budget</label>
+              <input name="budget" type="number"
+                value="{{ scenario_base.budget | int if scenario_base else 900 }}"
+                {% if scenario_base %}readonly class="locked-field"{% endif %}>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Trip Preferences</h3>
+            <p class="muted">These preferences are used directly in System 2 ranking.</p>
+
+            <div class="row-grid">
+              <label>Climate
+                <select name="climate">
+                  <option value="">(none)</option>
+                  <option value="warm" selected>warm</option>
+                  <option value="mild">mild</option>
+                </select>
+              </label>
+
+              <label>Crowding
+                <select name="crowding">
+                  <option value="">(none)</option>
+                  <option value="low">low</option>
+                  <option value="medium" selected>medium</option>
+                  <option value="high">high</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="activity-chip-group">
+              <input type="checkbox" id="act-beach" name="activities" value="beach" checked class="activity-checkbox">
+              <label for="act-beach" class="activity-chip chip-beach">
+                <i class="bi bi-water"></i>
+                <span>Beach</span>
+              </label>
+            
+              <input type="checkbox" id="act-food" name="activities" value="food" checked class="activity-checkbox">
+              <label for="act-food" class="activity-chip chip-food">
+                <i class="bi bi-fork-knife"></i>
+                <span>Food</span>
+              </label>
+            
+              <input type="checkbox" id="act-culture" name="activities" value="culture" class="activity-checkbox">
+              <label for="act-culture" class="activity-chip chip-culture">
+                <i class="bi bi-bank"></i>
+                <span>Culture</span>
+              </label>
+            
+              <input type="checkbox" id="act-nature" name="activities" value="nature" class="activity-checkbox">
+              <label for="act-nature" class="activity-chip chip-nature">
+                <i class="bi bi-tree"></i>
+                <span>Nature</span>
+              </label>
+            
+              <input type="checkbox" id="act-shopping" name="activities" value="shopping" class="activity-checkbox">
+              <label for="act-shopping" class="activity-chip chip-shopping">
+                <i class="bi bi-bag"></i>
+                <span>Shopping</span>
+              </label>
+            
+              <input type="checkbox" id="act-nightlife" name="activities" value="nightlife" class="activity-checkbox">
+              <label for="act-nightlife" class="activity-chip chip-nightlife">
+                <i class="bi bi-moon-stars"></i>
+                <span>Nightlife</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Weight Settings</h3>
+            <p class="muted">These control how much cost, travel time, and trip-style match matter in the final ranking score.</p>
+
+            <div class="row-grid">
+              <label>Cost Weight
+                <input name="w_cost" type="number" step="0.05" value="0.5">
+              </label>
+
+              <label>Time Weight
+                <input name="w_time" type="number" step="0.05" value="0.3">
+              </label>
+
+              <label>Preference Weight
+                <input name="w_pref" type="number" step="0.05" value="0.2">
+              </label>
+            </div>
+          </div>
+
+          <div class="cta-row">
+            <button type="submit" class="primary-btn s2-btn">Run System 2</button>
+          </div>
+        </form>
+
+        {% if results %}
+        <section class="results-section">
+          <div class="results-header-row">
+            <div>
+              <h2>Top Itineraries</h2>
+              <p class="muted">Review the results below and select up to 3 itineraries you would actually choose.</p>
+            </div>
+
+            <div class="results-header-actions">
+              <div class="results-summary-pill">
+                <span class="results-summary-label">Candidate Count</span>
+                <span class="results-summary-value">{{ results.metrics.candidate_count }}</span>
+              </div>
+
+              <details class="system-explain">
+                <summary class="system-explain-summary">ℹ How System 2 works</summary>
+                <div class="system-explain-body">
+                  <p>
+                    <strong>Ranking logic:</strong> System 2 combines
+                    <strong>cost</strong>, <strong>travel time</strong>, and
+                    <strong>trip-style match</strong> into one weighted score.
+                  </p>
+                  <p>
+                    Lower cost and shorter travel time are converted into normalized scores so they can
+                    be compared on the same scale as trip-style match.
+                  </p>
+                  <p>
+                    Unlike System 1, System 2 uses trip-style match directly in the ranking.
+                  </p>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <form method="post" action="{{ url_for('save_system2') }}">
+            <input type="hidden" name="candidate_count" value="{{ results.metrics.candidate_count }}">
+            <input type="hidden" name="system2_metrics_json" value='{{ results.metrics | tojson }}'>
+          
+            <div class="itinerary-grid">
+              {% for itin in results.top_itins %}
+              <article class="itinerary-card selectable-itinerary-card">
+                <div class="itinerary-card-top">
+                  <div>
+                    <span class="card-eyebrow">Destination</span>
+                    <h3 class="itin-destination">{{ itin.destination }}</h3>
+                  </div>
+                  <div class="price-badge">${{ itin.total_cost }}</div>
+                </div>
+          
+                <div class="itinerary-meta-grid">
+                  <div class="meta-block">
+                    <span class="meta-label">Hotel</span>
+                    <span class="meta-value">{{ itin.hotel.name }}</span>
+                  </div>
+          
+                  <div class="meta-block">
+                    <span class="meta-label">Nightly Rate</span>
+                    <span class="meta-value">${{ itin.hotel.price_per_night }}</span>
+                  </div>
+          
+                  <div class="meta-block">
+                    <span class="meta-label">Stars</span>
+                    <span class="meta-value">{{ itin.hotel.star_rating }}</span>
+                  </div>
+          
+                  <div class="meta-block">
+                    <span class="meta-label">Travel Time</span>
+                    <span class="meta-value">{{ itin.total_travel_time_hr }} hrs</span>
+                  </div>
+          
+                  <div class="meta-block">
+                    <span class="meta-label">Trip Style Match</span>
+                    <span class="meta-value">
+                      {% if itin.preference_match >= 0.67 %}
+                        High
+                      {% elif itin.preference_match >= 0.34 %}
+                        Medium
+                      {% else %}
+                        Low
+                      {% endif %}
+                    </span>
+                    <span class="meta-helper">
+                      Estimate of how well this trip matches the travel style entered.
+                    </span>
+                  </div>
+          
+                  <div class="meta-block">
+                    <span class="meta-label">Structured Score</span>
+                    <span class="meta-value">
+                      {% if itin.s2_score is not none %}
+                        {{ itin.s2_score }}
+                      {% else %}
+                        —
+                      {% endif %}
+                    </span>
+                    <span class="meta-helper">
+                      Final weighted score used to rank this itinerary in System 2.
+                    </span>
+                  </div>
+                </div>
+          
+                <div class="poi-section">
+                  <h4 class="poi-heading">Trip Highlights</h4>
+                  {% for day in itin.days %}
+                  <div class="day-block">
+                    <div class="day-title">Day {{ day.day_index }} · {{ day.hours }} hrs planned</div>
+                    <div class="poi-chip-row">
+                      {% for poi in day.pois %}
+                      <span class="poi-chip">
+                        {{ poi.name }} <small>({{ poi.category }})</small>
+                      </span>
+                      {% endfor %}
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+          
+                <div class="itinerary-card-footer">
+                  <label class="select-itinerary">
+                    <input
+                      type="checkbox"
+                      name="selected_itineraries"
+                      value="{{ itin.id }}"
+                      class="itinerary-checkbox"
+                      onchange="toggleItinerarySelection(this)"
+                    >
+                    <span class="selection-indicator">
+                      <span class="selection-dot"></span>
+                      <span class="selection-text">Select this itinerary</span>
+                    </span>
+                  </label>
+          
+                  <span class="selected-badge" aria-hidden="true">✓ Selected</span>
+                </div>
+              </article>
+              {% endfor %}
+            </div>
+          
+            <div class="metrics-trigger-row">
+              <button type="button" class="metrics-open-btn" onclick="openMetricsModal('metricsModalS2')">
+                ℹ View System 2 Metrics
+              </button>
+            </div>
+          
+            <div class="selection-actions">
+              <p class="selection-note">
+                Choose up to 3 itineraries you would actually take. These selections will be saved and compared in the next step.
+              </p>
+              <button type="submit" class="primary-btn s2-btn">Save Choices and Continue</button>
+            </div>
+          </form>
+          
+          <div id="metricsModalS2" class="metrics-modal" aria-hidden="true">
+            <div class="metrics-modal-backdrop" onclick="closeMetricsModal('metricsModalS2')"></div>
+          
+            <div class="metrics-modal-content" role="dialog" aria-modal="true" aria-labelledby="metricsModalTitleS2">
+              <div class="metrics-modal-header">
+                <div>
+                  <h3 id="metricsModalTitleS2">System 2 Metrics</h3>
+                  <p class="muted">These metrics describe how the structured preference-aware system performed for this scenario.</p>
+                </div>
+                <button type="button" class="metrics-close-btn" onclick="closeMetricsModal('metricsModalS2')">
+                  ✕
+                </button>
+              </div>
+          
+              <div class="metrics-mini-grid">
+                <div class="mini-metric-card">
+                  <span class="mini-metric-label">Constraint Satisfaction</span>
+                  <span class="mini-metric-value">{{ results.metrics.S2.constraint_satisfaction_topk }}</span>
+                </div>
+          
+                <div class="mini-metric-card">
+                  <span class="mini-metric-label">Trip Style Match Avg</span>
+                  <span class="mini-metric-value">{{ results.metrics.S2.preference_alignment_topk.avg }}</span>
+                </div>
+          
+                <div class="mini-metric-card">
+                  <span class="mini-metric-label">Runtime</span>
+                  <span class="mini-metric-value">{{ results.metrics.timing_seconds.rank_s2 }}s</span>
+                </div>
+          
+                <div class="mini-metric-card">
+                  <span class="mini-metric-label">Stability (+100)</span>
+                  <span class="mini-metric-value">{{ results.metrics["stability_budget_+100"]["S2"]["topk_overlap"] }}</span>
+                </div>
+              </div>
+          
+              <div class="legend-grid modal-legend-grid">
+                <div class="legend-item">
+                  <h4>Constraint Satisfaction</h4>
+                  <p>The share of top recommendations that still satisfy the trip constraints, such as budget and date window.</p>
+                </div>
+          
+                <div class="legend-item">
+                  <h4>Trip Style Match</h4>
+                  <p>The system’s estimate of how well an itinerary matches the travel style entered. In System 2, this directly affects ranking.</p>
+                </div>
+          
+                <div class="legend-item">
+                  <h4>Structured Score</h4>
+                  <p>The final score that combines cost, travel time, and trip-style match using the selected weights.</p>
+                </div>
+          
+                <div class="legend-item">
+                  <h4>Runtime</h4>
+                  <p>How long the system took to generate and rank the itineraries.</p>
+                </div>
+          
+                <div class="legend-item">
+                  <h4>Stability (+100)</h4>
+                  <p>How much the top results stay the same when the budget is increased by $100. Higher values mean more consistent recommendations.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        {% endif %}
+      </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>System Comparison</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main class="site-shell">
+      <header class="topbar">
+        <a class="back-link" href="{{ url_for('index') }}">Back to Home</a>
+      </header>
+
+      {% macro system_card(label, pill_class, title, candidate_count, metrics, metric_key, rank_time_key, choice_metrics, selected_cards) %}
+      <section class="comparison-card">
+        <div class="comparison-header">
+          <span class="system-pill {{ pill_class }}">{{ label }}</span>
+          <h2>{{ title }}</h2>
+        </div>
+
+        <div class="metrics-mini-grid">
+          <div class="mini-metric-card">
+            <span class="mini-metric-label">Candidate Count</span>
+            <span class="mini-metric-value">{{ candidate_count or "-" }}</span>
+          </div>
+
+          <div class="mini-metric-card">
+            <span class="mini-metric-label">Constraint Satisfaction</span>
+            <span class="mini-metric-value">
+              {{ metrics[metric_key].constraint_satisfaction_topk if metrics and metrics[metric_key] else "-" }}
+            </span>
+          </div>
+
+          <div class="mini-metric-card">
+            <span class="mini-metric-label">Trip Style Match Avg</span>
+            <span class="mini-metric-value">
+              {{ metrics[metric_key].preference_alignment_topk.avg if metrics and metrics[metric_key] else "-" }}
+            </span>
+          </div>
+
+          <div class="mini-metric-card">
+            <span class="mini-metric-label">Time to Rank Trips</span>
+            <span class="mini-metric-value">
+              {{ metrics.timing_seconds[rank_time_key] if metrics and metrics.timing_seconds else "-" }}s
+            </span>
+          </div>
+
+          <div class="mini-metric-card">
+            <span class="mini-metric-label">Ranking Stability (+$100)</span>
+            <span class="mini-metric-value">
+              {{ metrics["stability_budget_+100"][metric_key]["topk_overlap"] if metrics and metrics["stability_budget_+100"] and metrics["stability_budget_+100"][metric_key] else "-" }}
+            </span>
+          </div>
+
+          <div class="mini-metric-card">
+            <span class="mini-metric-label">Your Selected Count</span>
+            <span class="mini-metric-value">{{ choice_metrics.selected_count }}</span>
+          </div>
+
+          <div class="mini-metric-card">
+            <span class="mini-metric-label">Avg Selected Rank</span>
+            <span class="mini-metric-value">{{ choice_metrics.avg_selected_rank or "-" }}</span>
+          </div>
+
+          <div class="mini-metric-card">
+            <span class="mini-metric-label">Best Selected Rank</span>
+            <span class="mini-metric-value">{{ choice_metrics.best_selected_rank or "-" }}</span>
+          </div>
+        </div>
+
+        <div class="selection-summary">
+          <h3>Your Selected Itineraries</h3>
+          {% if selected_cards %}
+          <div class="selected-itinerary-grid">
+            {% for itin in selected_cards %}
+            <article class="selected-itinerary-card">
+              <div class="selected-card-top">
+                <h4>{{ itin.destination }}</h4>
+                <span class="mini-price">${{ itin.total_cost }}</span>
+              </div>
+              <p class="muted">{{ itin.hotel.name }} - {{ itin.total_travel_time_hr }} hrs</p>
+              {% if itin.s3_explanation %}
+              <p class="muted">{{ itin.s3_explanation }}</p>
+              {% endif %}
+              <div class="poi-chip-row">
+                {% for day in itin.days %}
+                  {% for poi in day.pois[:2] %}
+                  <span class="poi-chip">
+                    {{ poi.name }} <small>({{ poi.category }})</small>
+                  </span>
+                  {% endfor %}
+                {% endfor %}
+              </div>
+            </article>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="muted">No itineraries were saved for {{ label }}.</p>
+          {% endif %}
+        </div>
+      </section>
+      {% endmacro %}
+
+      <section class="system-page comparison-page">
+        <div class="system-heading">
+          <span class="system-pill">Comparison</span>
+          <h1>System 1 vs System 2 vs System 3</h1>
+          <p class="muted system-subtext">
+            This page compares all ranking systems using automatic metrics and the itineraries you selected during testing.
+          </p>
+        </div>
+
+        <div class="comparison-grid comparison-grid-three">
+          {{ system_card(
+            "System 1", "", "Baseline Planner",
+            system1_candidate_count, system1_metrics, "S1", "rank_s1",
+            system1_choice_metrics, system1_selected_cards
+          ) }}
+
+          {{ system_card(
+            "System 2", "s2-pill", "Structured Preference Planner",
+            system2_candidate_count, system2_metrics, "S2", "rank_s2",
+            system2_choice_metrics, system2_selected_cards
+          ) }}
+
+          {{ system_card(
+            "System 3", "s3-pill", "LLM Itinerary Planner",
+            system3_candidate_count, system3_metrics, "S3", "rank_s3",
+            system3_choice_metrics, system3_selected_cards
+          ) }}
+        </div>
+
+        <section class="legend-panel">
+          <div class="legend-header">
+            <h3>How to read this comparison</h3>
+            <p class="muted">
+              This page combines automatic system metrics with your selected itineraries, making it easier to compare technical performance with actual user choices.
+            </p>
+          </div>
+
+          <div class="legend-grid">
+            <div class="legend-item">
+              <h4>Avg Selected Rank</h4>
+              <p>The average ranking position of the itineraries you chose. Lower is better because it means the system ranked your preferred trips more highly.</p>
+            </div>
+
+            <div class="legend-item">
+              <h4>Best Selected Rank</h4>
+              <p>The highest-ranked itinerary among the trips you selected. A value of 1 means the system placed one of your chosen trips at the very top.</p>
+            </div>
+
+            <div class="legend-item">
+              <h4>Trip Style Match Avg</h4>
+              <p>The automatic estimate of how well the top itineraries match the travel style information interpreted during setup.</p>
+            </div>
+
+            <div class="legend-item">
+              <h4>Ranking Stability (+$100)</h4>
+              <p>How much the ranked recommendations remain the same when the budget is increased by $100.</p>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>

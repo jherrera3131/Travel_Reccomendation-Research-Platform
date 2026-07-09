@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Constrained Travel Recommender</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main class="site-shell">
+      <section class="hero">
+        <span class="eyebrow">Research Project</span>
+        <h1>Constrained Travel Recommender</h1>
+        <p class="hero-text">
+          This project compares travel ranking systems under real-world constraints like budget,
+          timing, and traveler preferences to study whether more personalization leads to better recommendations.
+        </p>
+
+        <div class="hero-actions">
+          <a class="big-link s1-link" href="{{ url_for('start_study') }}">Start Study</a>
+        </div>
+
+        <div class="testing-access">
+          <span class="testing-label">Direct system access for testing</span>
+          <div class="testing-links">
+            <a class="testing-chip testing-chip-s1" href="{{ url_for('system_page', system_name='s1') }}">System 1</a>
+            <a class="testing-chip testing-chip-s2" href="{{ url_for('system_page', system_name='s2') }}">System 2</a>
+            <a class="testing-chip testing-chip-s3" href="{{ url_for('system_page', system_name='s3') }}">System 3</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="systems-overview">
+        <div class="system-info-card">
+          <span class="system-pill">System 1</span>
+          <h2>Baseline Ranking</h2>
+          <p>Ranks trips by lowest total cost first and shortest travel time second. This is the simplest comparison baseline.</p>
+        </div>
+
+        <div class="system-info-card">
+          <span class="system-pill s2-pill">System 2</span>
+          <h2>Structured Ranking</h2>
+          <p>Uses cost, travel time, and trip-style match in one weighted score to provide more personalized recommendations.</p>
+        </div>
+
+        <div class="system-info-card">
+          <span class="system-pill s3-pill">System 3</span>
+          <h2>Conversational System</h2>
+          <p>Planned chat-based interface that will translate natural-language trip requests into recommendation signals.</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

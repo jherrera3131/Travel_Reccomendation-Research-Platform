@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Survey</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main class="site-shell">
+      <section class="system-page">
+        <div class="system-heading">
+          <span class="system-pill">Next Step</span>
+          <h1>Thank you for completing the system test</h1>
+          <p class="muted system-subtext">
+            Before viewing the comparison page, please complete the short survey about your experience using the systems.
+          </p>
+        </div>
+
+        <div class="survey-card">
+            <h2>Complete the survey</h2>
+            <p class="muted">
+              The survey helps capture your preferences and impressions before you see the system comparison results.
+            </p>
+          
+            <div class="participant-id-box">
+              <span class="participant-id-label">Your participant ID</span>
+              <span class="participant-id-value">{{ participant_id }}</span>
+              <p class="muted participant-id-note">
+                Please copy this ID and enter it in the survey so your responses can be matched to your system results.
+              </p>
+            </div>
+          
+            <div class="survey-actions">
+              <a 
+                class="primary-btn survey-link-btn" 
+                href="https://docs.google.com/forms/d/e/1FAIpQLSenRurT56g9neIPixrj7z4giqKDe7Il65VXBaXh2akdlm9WtA/viewform?usp=header"
+                target="_blank" 
+                rel="noopener noreferrer"
+              >
+                Open Survey
+              </a>
+          
+              <a class="secondary-btn" href="{{ url_for('compare_page') }}">
+                I completed the survey → View comparison
+              </a>
+            </div>
+          </div>
+      </section>
+    </main>
+  </body>
+</html>
