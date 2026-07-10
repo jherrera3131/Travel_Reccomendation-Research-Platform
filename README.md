@@ -115,15 +115,9 @@ templates/system3.html
 
 ## How to Run the App in VS Code
 
-Open the project folder in VS Code:
+Open the project folder in desired source code editor.
 
-```text
-/Users/jaironherrera/Desktop/research_seminar_spring_jherrera1 2
-```
-
-In VS Code:
-
-1. Open the integrated terminal:
+Then, pen the integrated terminal:
 
 ```text
 Terminal > New Terminal
@@ -138,7 +132,7 @@ pwd
 You should see:
 
 ```text
-/Users/jaironherrera/Desktop/research_seminar_spring_jherrera1 2
+/Users/user/Desktop/research_seminar_spring_jherrera1 2
 ```
 
 3. Check Python:
